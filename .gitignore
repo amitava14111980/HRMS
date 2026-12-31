@@ -1,0 +1,18 @@
+## .NET build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+
+## Local databases & secrets
+*.db
+*.db-shm
+*.db-wal
+appsettings.Local.json
+appsettings.Development.Local.json
+
+## OS files
+.DS_Store
+Thumbs.db
