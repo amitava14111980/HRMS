@@ -1,0 +1,108 @@
+@model AttendancePageViewModel
+@{
+    ViewData["Title"] = "Attendance";
+    var isManagerOrHr = User.IsInRole("HR") || User.IsInRole("Manager");
+}
+
+<div class="section-header">
+    <div>
+        <h2>Attendance</h2>
+        <p class="muted">One entry per employee per date. Use Edit to update an existing entry.</p>
+    </div>
+    <div class="header-actions">
+        <form method="get" asp-action="Index" class="inline-form">
+            <input type="date" name="date" value="@Model.FilterDate" class="inline-input" />
+            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+            <a asp-action="Index" class="btn btn-outline btn-sm">All Dates</a>
+        </form>
+    </div>
+</div>
+
+@if (isManagerOrHr)
+{
+    <div class="panel mb-md">
+        <h3>Record Attendance</h3>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="newEmployeeId">Employee *</label>
+                    <select id="newEmployeeId" name="newEmployeeId" required>
+                        @foreach (var e in Model.Employees)
+                        {
+                            <option value="@e.Id">@e.EmployeeCode — @e.FullName</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newDate">Date *</label>
+                    <input type="date" id="newDate" name="newDate" value="@Model.NewDate.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="form-group">
+                    <label for="newStatus">Status *</label>
+                    <select id="newStatus" name="newStatus" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="OnLeave">On Leave</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newNotes">Notes</label>
+                    <input type="text" id="newNotes" name="newNotes" maxlength="250" placeholder="Optional note" />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Attendance</button>
+            </div>
+        </form>
+    </div>
+}
+
+<div class="panel table-panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Code</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Notes</th>
+                @if (isManagerOrHr)
+                {
+                    <th>Action</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Records.Count == 0)
+            {
+                <tr><td colspan="7" class="muted">No attendance records found.</td></tr>
+            }
+            @foreach (var a in Model.Records)
+            {
+                var badgeClass = a.Status == "Present" ? "badge-success" : a.Status == "Absent" ? "badge-danger" : "badge-warning";
+                <tr>
+                    <td>@a.Date</td>
+                    <td><strong>@a.EmployeeCode</strong></td>
+                    <td>@a.EmployeeName</td>
+                    <td>@a.Department</td>
+                    <td><span class="badge @badgeClass">@a.Status</span></td>
+                    <td>@(string.IsNullOrWhiteSpace(a.Notes) ? "—" : a.Notes)</td>
+                    @if (isManagerOrHr)
+                    {
+                        <td>
+                            <a asp-action="Edit"
+                               asp-route-id="@a.Id"
+                               asp-route-employeeName="@a.EmployeeName"
+                               asp-route-date="@a.Date"
+                               asp-route-status="@a.Status"
+                               asp-route-notes="@a.Notes"
+                               class="btn btn-outline btn-sm">Edit</a>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

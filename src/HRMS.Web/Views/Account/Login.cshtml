@@ -1,0 +1,53 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand-mark">HR</div>
+        <h1>HRMS Portal</h1>
+        <p class="muted">Sign in to the ASP.NET Core 8 MVC frontend powered by the Clean Architecture Web API.</p>
+
+        <form asp-action="Login" method="post" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="banner banner-error"></div>
+
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" id="login-email" placeholder="hr@hrms.local" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" id="login-password" placeholder="Enter password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <div class="seed-box">
+            <div class="seed-title">Seeded Demo Accounts (click to autofill)</div>
+            <button type="button" class="seed-chip" onclick="fillLogin('hr@hrms.gmail', 'Admin@123')">
+                <strong>HR Admin</strong> — hr@hrms.gmail
+            </button>
+            <button type="button" class="seed-chip" onclick="fillLogin('manager@hrms.gmail', 'Manager@123')">
+                <strong>Manager</strong> — manager@hrms.gmail
+            </button>
+            <button type="button" class="seed-chip" onclick="fillLogin('employee@hrms.gmail', 'Employee@123')">
+                <strong>Employee</strong> — employee@hrms.gmail
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillLogin(email, pass) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = pass;
+        }
+    </script>
+}

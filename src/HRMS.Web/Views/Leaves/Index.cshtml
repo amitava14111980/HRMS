@@ -1,0 +1,148 @@
+@model LeavesPageViewModel
+@{
+    ViewData["Title"] = "Leave Management";
+    var isManagerOrHr = User.IsInRole("HR") || User.IsInRole("Manager");
+}
+
+<div class="section-header">
+    <div>
+        <h2>Leave Management</h2>
+        <p class="muted">Submit leave requests, track approval status, and monitor leave balances.</p>
+    </div>
+    <div class="header-actions">
+        <form method="get" asp-action="Index" class="inline-form">
+            <select name="status" class="inline-input" onchange="this.form.submit()">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.FilterStatus))">All Statuses</option>
+                <option value="Pending" selected="@(Model.FilterStatus == "Pending")">Pending</option>
+                <option value="Approved" selected="@(Model.FilterStatus == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(Model.FilterStatus == "Rejected")">Rejected</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="panel mb-md">
+    <h3>Apply for Leave</h3>
+    <form asp-action="Apply" method="post">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+            @if (isManagerOrHr)
+            {
+                <div class="form-group">
+                    <label for="employeeId">Employee</label>
+                    <select id="employeeId" name="employeeId">
+                        @foreach (var e in Model.Employees)
+                        {
+                            <option value="@e.Id" selected="@(Model.EmployeeId == e.Id)">@e.EmployeeCode — @e.FullName (@e.LeaveBalanceDays d)</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="form-group">
+                <label for="leaveType">Leave Type</label>
+                <select id="leaveType" name="leaveType">
+                    <option value="Annual">Annual Leave</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="startDate">Start Date *</label>
+                <input type="date" id="startDate" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group">
+                <label for="endDate">End Date *</label>
+                <input type="date" id="endDate" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group form-group-wide">
+                <label for="reason">Reason *</label>
+                <input type="text" id="reason" name="reason" required maxlength="500" placeholder="Brief reason for leave" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Leave Request</button>
+        </div>
+    </form>
+</div>
+
+<div class="panel table-panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Dates</th>
+                <th class="num">Days</th>
+                <th class="num">Current Bal.</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Review Info</th>
+                @if (isManagerOrHr)
+                {
+                    <th>Decision</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Requests.Count == 0)
+            {
+                <tr><td colspan="9" class="muted">No leave requests found.</td></tr>
+            }
+            @foreach (var l in Model.Requests)
+            {
+                var badgeClass = l.Status == "Approved" ? "badge-success" : l.Status == "Rejected" ? "badge-danger" : "badge-warning";
+                <tr>
+                    <td>
+                        <strong>@l.EmployeeName</strong><br />
+                        <span class="muted small">@l.EmployeeCode</span>
+                    </td>
+                    <td>@l.LeaveType</td>
+                    <td>
+                        @l.StartDate<br />
+                        <span class="muted small">to @l.EndDate</span>
+                    </td>
+                    <td class="num"><strong>@l.TotalDays</strong></td>
+                    <td class="num">@l.EmployeeLeaveBalanceDays d</td>
+                    <td>@l.Reason</td>
+                    <td><span class="badge @badgeClass">@l.Status</span></td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(l.ReviewedByName))
+                        {
+                            <span>@l.ReviewedByName</span>
+                            @if (!string.IsNullOrWhiteSpace(l.DecisionComment))
+                            {
+                                <br /><span class="muted small">@l.DecisionComment</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    @if (isManagerOrHr)
+                    {
+                        <td>
+                            @if (l.Status == "Pending")
+                            {
+                                <div class="action-group">
+                                    <form asp-action="Approve" asp-route-id="@l.Id" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="decisionComment" value="Approved via MVC portal." />
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@l.Id" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="decisionComment" value="Rejected via MVC portal." />
+                                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="muted small">Completed</span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

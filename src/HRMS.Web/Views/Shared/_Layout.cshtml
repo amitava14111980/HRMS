@@ -1,0 +1,61 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — HRMS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <header class="topbar">
+            <div class="topbar-left">
+                <span class="brand-pill">HRMS</span>
+                <span class="topbar-subtitle">ASP.NET Core 8 MVC + Clean Architecture Web API</span>
+            </div>
+            <div class="topbar-right">
+                <div class="user-info">
+                    <span>@User.Identity.Name</span>
+                    <span class="badge badge-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+                </form>
+            </div>
+        </header>
+
+        <nav class="nav-tabs" role="tablist">
+            <a asp-controller="Home" asp-action="Index"
+               class="nav-tab @(currentController == "Home" ? "active" : "")">Dashboard</a>
+            <a asp-controller="Employees" asp-action="Index"
+               class="nav-tab @(currentController == "Employees" ? "active" : "")">Employees</a>
+            <a asp-controller="Attendance" asp-action="Index"
+               class="nav-tab @(currentController == "Attendance" ? "active" : "")">Attendance</a>
+            @* <a asp-controller="Leaves" asp-action="Index"
+               class="nav-tab @(currentController == "Leaves" ? "active" : "")">Leave Management</a> *@
+        </nav>
+
+        <main class="main-content">
+            @if (TempData["Success"] is string ok)
+            {
+                <div class="banner banner-success">@ok</div>
+            }
+            @if (TempData["Error"] is string err)
+            {
+                <div class="banner banner-error">@err</div>
+            }
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        @RenderBody()
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

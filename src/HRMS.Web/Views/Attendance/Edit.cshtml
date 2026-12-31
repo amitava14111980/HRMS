@@ -1,0 +1,43 @@
+@model EditAttendanceViewModel
+@{
+    ViewData["Title"] = "Update Attendance";
+}
+
+<div class="section-header">
+    <div>
+        <h2>Update Attendance</h2>
+        <p class="muted">@Model.EmployeeName — @Model.Date</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline btn-sm">Back to Attendance</a>
+</div>
+
+<div class="panel">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="EmployeeName" />
+        <input type="hidden" asp-for="Date" />
+
+        <div asp-validation-summary="ModelOnly" class="banner banner-error"></div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Status"></label>
+                <select asp-for="Status">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="OnLeave">On Leave</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Notes"></label>
+                <input asp-for="Notes" maxlength="250" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

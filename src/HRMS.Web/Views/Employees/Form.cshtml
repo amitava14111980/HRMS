@@ -1,0 +1,88 @@
+@model EmployeeFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? $"Edit {Model.EmployeeCode}" : "Add Employee";
+}
+
+<div class="section-header">
+    <div>
+        <h2>@(isEdit ? $"Edit Employee — {Model.EmployeeCode}" : "Add Employee")</h2>
+        <p class="muted">Changes are validated and persisted via <code>HRMS.Api</code>.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline btn-sm">Back to Employees</a>
+</div>
+
+<div class="panel">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="banner banner-error"></div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="EmployeeCode"></label>
+                @if (isEdit)
+                {
+                    <input asp-for="EmployeeCode" readonly />
+                }
+                else
+                {
+                    <input asp-for="EmployeeCode" placeholder="EMP-1007" />
+                }
+                <span asp-validation-for="EmployeeCode" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" />
+                <span asp-validation-for="FirstName" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" />
+                <span asp-validation-for="LastName" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Department"></label>
+                <input asp-for="Department" placeholder="Engineering" />
+                <span asp-validation-for="Department" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="JobTitle"></label>
+                <input asp-for="JobTitle" placeholder="Developer" />
+                <span asp-validation-for="JobTitle" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="HireDate"></label>
+                <input asp-for="HireDate" type="date" />
+                <span asp-validation-for="HireDate" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LeaveBalanceDays"></label>
+                <input asp-for="LeaveBalanceDays" type="number" min="0" max="365" />
+                <span asp-validation-for="LeaveBalanceDays" class="field-error"></span>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label>
+                    <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Employee</button>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

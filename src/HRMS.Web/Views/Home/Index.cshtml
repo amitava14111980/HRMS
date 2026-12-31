@@ -1,0 +1,47 @@
+@model DashboardSummaryViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var isManagerOrHr = User.IsInRole("HR") || User.IsInRole("Manager");
+}
+
+<div class="section-header">
+    <div>
+        <h2>Dashboard Overview</h2>
+        <p class="muted">Live summary counts from the database via <code>HRMS.Api</code> for <strong>@Model.TodayDate</strong>.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline btn-sm">Refresh</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Employees</div>
+        <div class="stat-value">@Model.TotalEmployees</div>
+        <div class="stat-sub">@Model.ActiveEmployees active</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Attendance Today</div>
+        <div class="stat-value">@Model.AttendanceTodayTotal</div>
+        <div class="stat-sub">@Model.PresentToday marked Present</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">@(isManagerOrHr ? "Pending Leave Requests" : "My Pending Requests")</div>
+        <div class="stat-value">@Model.PendingLeaveRequests</div>
+        <div class="stat-sub">Awaiting decision</div>
+    </div>
+    <div class="stat-card highlight-card">
+        <div class="stat-label">My Leave Balance</div>
+        <div class="stat-value">@(Model.MyLeaveBalanceDays.HasValue ? $"{Model.MyLeaveBalanceDays} d" : "—")</div>
+        <div class="stat-sub">Annual leave days available</div>
+    </div>
+</div>
+
+<div class="panel mt-lg">
+    <h3>Active Architecture &amp; Business Rules</h3>
+    <ul class="rule-list">
+        <li><strong>Decoupled MVC + Clean Architecture API:</strong> <code>HRMS.Web</code> calls <code>HRMS.Api</code> via a typed <code>HttpClient</code> with JWT stored in server-side Session.</li>
+        <li><strong>Role Security:</strong> Only <strong>HR</strong> can create/edit employees; <strong>HR</strong> &amp; <strong>Manager</strong> can record attendance and approve/reject leave.</li>
+        <li><strong>Leave Calculation:</strong> Single leave type (<strong>Annual</strong>) using inclusive calendar days (weekends/holidays excluded from simplified scope).</li>
+        <li><strong>Transactional Balance Guard:</strong> Approving leave prevents negative balances and blocks double-deduction on repeat approval; rejections never reduce balances.</li>
+        <li><strong>Attendance Integrity:</strong> Unique constraint prevents duplicate entries for the same employee on the same date.</li>
+    </ul>
+</div>
