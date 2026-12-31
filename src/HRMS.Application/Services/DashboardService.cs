@@ -25,11 +25,16 @@ public class DashboardService : IDashboardService
     public async Task<DashboardSummaryDto> GetSummaryAsync(CancellationToken cancellationToken = default)
     {
         var today = DateTime.Today;
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+        var monthEnd = monthStart.AddMonths(1);
         var isEmployeeOnly = _currentUser.IsInRole(UserRoles.Employee);
         var employeeId = _currentUser.EmployeeId;
 
         int? myLeaveBalance = null;
         var myPendingLeaves = 0;
+        var myTodayStatus = "Not Marked";
+        var myMonthPresent = 0;
+        var myMonthTotal = 0;
 
         if (employeeId.HasValue)
         {
@@ -40,30 +45,38 @@ public class DashboardService : IDashboardService
 
             myPendingLeaves = await _db.LeaveRequests
                 .CountAsync(l => l.EmployeeId == employeeId.Value && l.Status == LeaveStatus.Pending, cancellationToken);
+
+            var todayRecord = await _db.AttendanceRecords
+                .AsNoTracking()
+                .Where(a => a.EmployeeId == employeeId.Value && a.Date == today)
+                .Select(a => (AttendanceStatus?)a.Status)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (todayRecord.HasValue)
+            {
+                myTodayStatus = todayRecord.Value == AttendanceStatus.OnLeave
+                    ? "On Leave"
+                    : todayRecord.Value.ToString();
+            }
+
+            myMonthTotal = await _db.AttendanceRecords
+                .CountAsync(a => a.EmployeeId == employeeId.Value && a.Date >= monthStart && a.Date < monthEnd, cancellationToken);
+
+            myMonthPresent = await _db.AttendanceRecords
+                .CountAsync(a => a.EmployeeId == employeeId.Value && a.Date >= monthStart && a.Date < monthEnd && a.Status == AttendanceStatus.Present, cancellationToken);
         }
 
-        // Security rule: Employees only ever receive their own data — never company-wide counts
+        // Security rule: Employees only ever receive their own data â€” never company-wide counts
         if (isEmployeeOnly)
         {
-            var myTotalEmployees = 0;
-            var myActiveEmployees = 0;
-            var myAttendanceTodayTotal = 0;
-            var myPresentToday = 0;
-
-            if (employeeId.HasValue)
-            {
-                myTotalEmployees = await _db.Employees
-                    .CountAsync(e => e.Id == employeeId.Value, cancellationToken);
-
-                myActiveEmployees = await _db.Employees
-                    .CountAsync(e => e.Id == employeeId.Value && e.IsActive, cancellationToken);
-
-                myAttendanceTodayTotal = await _db.AttendanceRecords
-                    .CountAsync(a => a.EmployeeId == employeeId.Value && a.Date == today, cancellationToken);
-
-                myPresentToday = await _db.AttendanceRecords
-                    .CountAsync(a => a.EmployeeId == employeeId.Value && a.Date == today && a.Status == AttendanceStatus.Present, cancellationToken);
-            }
+            var myTotalEmployees = employeeId.HasValue
+                ? await _db.Employees.CountAsync(e => e.Id == employeeId.Value, cancellationToken)
+                : 0;
+            var myActiveEmployees = employeeId.HasValue
+                ? await _db.Employees.CountAsync(e => e.Id == employeeId.Value && e.IsActive, cancellationToken)
+                : 0;
+            var myAttendanceTodayTotal = myTodayStatus == "Not Marked" ? 0 : 1;
+            var myPresentToday = myTodayStatus == "Present" ? 1 : 0;
 
             return new DashboardSummaryDto
             {
@@ -74,6 +87,9 @@ public class DashboardService : IDashboardService
                 PendingLeaveRequests = myPendingLeaves,
                 MyLeaveBalanceDays = myLeaveBalance,
                 MyPendingLeaveRequests = myPendingLeaves,
+                MyTodayAttendanceStatus = myTodayStatus,
+                MyMonthPresentDays = myMonthPresent,
+                MyMonthTotalAttendanceDays = myMonthTotal,
                 TodayDate = today.ToString("yyyy-MM-dd")
             };
         }
@@ -96,6 +112,9 @@ public class DashboardService : IDashboardService
             PendingLeaveRequests = pendingLeaves,
             MyLeaveBalanceDays = myLeaveBalance,
             MyPendingLeaveRequests = myPendingLeaves,
+            MyTodayAttendanceStatus = myTodayStatus,
+            MyMonthPresentDays = myMonthPresent,
+            MyMonthTotalAttendanceDays = myMonthTotal,
             TodayDate = today.ToString("yyyy-MM-dd")
         };
     }

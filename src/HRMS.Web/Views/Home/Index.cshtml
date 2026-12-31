@@ -2,38 +2,87 @@
 @{
     ViewData["Title"] = "Dashboard";
     var isManagerOrHr = User.IsInRole("HR") || User.IsInRole("Manager");
+    var isLowBalance = Model.MyLeaveBalanceDays.HasValue && Model.MyLeaveBalanceDays.Value <= 2;
+    var todayColor = Model.MyTodayAttendanceStatus switch
+    {
+        "Present" => "#15803d",
+        "Absent" => "#b91c1c",
+        "On Leave" => "#b45309",
+        _ => "#475569"
+    };
 }
 
 <div class="section-header">
     <div>
-        <h2>Dashboard Overview</h2>
-        <p class="muted">Live summary counts from the database via <code>HRMS.Api</code> for <strong>@Model.TodayDate</strong>.</p>
+        <h2>@(isManagerOrHr ? "Dashboard Overview" : $"Welcome, {User.Identity?.Name}")</h2>
+        <p class="muted">@(isManagerOrHr ? "Live organization summary for" : "Your personal snapshot for") <strong>@Model.TodayDate</strong>.</p>
     </div>
-    <a asp-action="Index" class="btn btn-outline btn-sm">Refresh</a>
+    <div style="display:flex;gap:8px;align-items:center;">
+        @if (!isManagerOrHr)
+        {
+            <a asp-controller="Leaves" asp-action="Index" class="btn btn-primary btn-sm">+ Apply for Leave</a>
+        }
+        <a asp-action="Index" class="btn btn-outline btn-sm">Refresh</a>
+    </div>
 </div>
 
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-label">Total Employees</div>
-        <div class="stat-value">@Model.TotalEmployees</div>
-        <div class="stat-sub">@Model.ActiveEmployees active</div>
+@if (!isManagerOrHr)
+{
+    <!-- Employee Self-Service: 4 Clean Personal KPI Cards -->
+    <div class="stats-grid">
+        <a asp-controller="Leaves" asp-action="Index" class="stat-card highlight-card" style="text-decoration:none;color:inherit;">
+            <div class="stat-label">My Leave Balance</div>
+            <div class="stat-value">@(Model.MyLeaveBalanceDays.HasValue ? $"{Model.MyLeaveBalanceDays} d" : "—")</div>
+            <div class="stat-sub" style="@(isLowBalance ? "color:#b45309;font-weight:600;" : "")">
+                @(isLowBalance ? "Low balance — plan carefully" : "Annual leave days available")
+            </div>
+        </a>
+
+        <a asp-controller="Attendance" asp-action="Index" class="stat-card" style="text-decoration:none;color:inherit;">
+            <div class="stat-label">Today's Attendance</div>
+            <div class="stat-value" style="font-size:1.55rem;color:@todayColor;">@Model.MyTodayAttendanceStatus</div>
+            <div class="stat-sub">For @Model.TodayDate</div>
+        </a>
+
+        <a asp-controller="Leaves" asp-action="Index" class="stat-card" style="text-decoration:none;color:inherit;">
+            <div class="stat-label">My Pending Requests</div>
+            <div class="stat-value">@Model.MyPendingLeaveRequests</div>
+            <div class="stat-sub">@(Model.MyPendingLeaveRequests == 0 ? "All caught up" : "Awaiting HR/Manager review")</div>
+        </a>
+
+        <a asp-controller="Attendance" asp-action="Index" class="stat-card" style="text-decoration:none;color:inherit;">
+            <div class="stat-label">This Month's Attendance</div>
+            <div class="stat-value">@Model.MyMonthPresentDays <span class="muted" style="font-size:1.05rem;font-weight:500;">/ @Model.MyMonthTotalAttendanceDays</span></div>
+            <div class="stat-sub">Days marked Present this month</div>
+        </a>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">Attendance Today</div>
-        <div class="stat-value">@Model.AttendanceTodayTotal</div>
-        <div class="stat-sub">@Model.PresentToday marked Present</div>
+}
+else
+{
+    <!-- HR & Manager: Organization-Wide KPI Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Employees</div>
+            <div class="stat-value">@Model.TotalEmployees</div>
+            <div class="stat-sub">@Model.ActiveEmployees active</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Attendance Today</div>
+            <div class="stat-value">@Model.AttendanceTodayTotal</div>
+            <div class="stat-sub">@Model.PresentToday marked Present</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Leave Requests</div>
+            <div class="stat-value">@Model.PendingLeaveRequests</div>
+            <div class="stat-sub">Awaiting decision</div>
+        </div>
+        <div class="stat-card highlight-card">
+            <div class="stat-label">My Leave Balance</div>
+            <div class="stat-value">@(Model.MyLeaveBalanceDays.HasValue ? $"{Model.MyLeaveBalanceDays} d" : "—")</div>
+            <div class="stat-sub">Annual leave days available</div>
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">@(isManagerOrHr ? "Pending Leave Requests" : "My Pending Requests")</div>
-        <div class="stat-value">@Model.PendingLeaveRequests</div>
-        <div class="stat-sub">Awaiting decision</div>
-    </div>
-    <div class="stat-card highlight-card">
-        <div class="stat-label">My Leave Balance</div>
-        <div class="stat-value">@(Model.MyLeaveBalanceDays.HasValue ? $"{Model.MyLeaveBalanceDays} d" : "—")</div>
-        <div class="stat-sub">Annual leave days available</div>
-    </div>
-</div>
+}
 
 <div class="panel mt-lg">
     <h3>Active Architecture &amp; Business Rules</h3>

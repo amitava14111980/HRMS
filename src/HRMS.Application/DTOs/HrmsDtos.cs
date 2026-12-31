@@ -185,5 +185,8 @@ public class DashboardSummaryDto
     public int PendingLeaveRequests { get; set; }
     public int? MyLeaveBalanceDays { get; set; }
     public int MyPendingLeaveRequests { get; set; }
+    public string MyTodayAttendanceStatus { get; set; } = "Not Marked";
+    public int MyMonthPresentDays { get; set; }
+    public int MyMonthTotalAttendanceDays { get; set; }
     public string TodayDate { get; set; } = string.Empty;
 }
