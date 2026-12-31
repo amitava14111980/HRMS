@@ -34,7 +34,7 @@ Select `HRMS.API` -> Right Click on the Project and select Set as Start up Proje
 | ------------ | --------------------- | -------------- | ------------------------------ |
 | **HR**       | `hr@hrms.gmail`       | `Admin@123`    | Ananya Sen (`EMP-1001`, 18 d)  |
 | **Manager**  | `manager@hrms.gmail`  | `Manager@123`  | Rohan Mehta (`EMP-1002`, 16 d) |
-| **Employee** | `employee@hrms.gmail` | `Employee@123` | Arjun Das (`EMP-1003`, 12 d)   |
+| **Employee** | `arjun.das@hrms.gmail`| `Employee@123` | Arjun Das (`EMP-1003`, 12 d)   |
 | **Employee** | `priya@hrms.gmail`    | `Employee@123` | Priya Nair (`EMP-1004`, 15 d)  |
 
 ## Seeded Test Scenarios
