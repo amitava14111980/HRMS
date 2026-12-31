@@ -24,7 +24,7 @@ HRMS.sln
 ## How to Run (Prerequisites: .NET 8 SDK)
 
 Step 1.
-Modify ConnectionStrings as SQL SERVER.
+Modify ConnectionStrings in HRMS.API appsettings.json as in SQL SERVER.
 
 "ConnectionStrings": {
     "SqlServer": "Server=XXXX;Database=HrmsDb;User id ='sa';Password='XXXX';Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
