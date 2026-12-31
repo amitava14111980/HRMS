@@ -6,8 +6,6 @@ A complete 5-project .NET 8 solution combining a **Clean Architecture Web API** 
 
 ```text
 HRMS.sln
-├── start-dev.bat                 # Windows: launch API + MVC together
-├── start-dev.sh                  # macOS/Linux: launch API + MVC together
 └── src/
     ├── HRMS.Domain/              # Core entities, enums, role constants, exceptions & invariants
     ├── HRMS.Application/         # Use-case services, DTOs, port interfaces
@@ -25,20 +23,6 @@ HRMS.sln
 
 ## How to Run (Prerequisites: .NET 8 SDK)
 
-### Option 1 — Two Terminals (Works Everywhere)
-```bash
-# Terminal 1: Start Web API backend
-dotnet run --project src/HRMS.Api
-
-# Terminal 2: Start MVC frontend
-dotnet run --project src/HRMS.Web
-```
-
-### Option 2 — One-Click Script
-- **Windows:** Double-click `start-dev.bat`
-- **macOS / Linux:** `chmod +x start-dev.sh && ./start-dev.sh`
-
-### Option 3 — Visual Studio 2022
 Open `HRMS.sln` → right-click Solution → **Configure Startup Projects** → select **Multiple startup projects** → set both `HRMS.Api` and `HRMS.Web` to **Start** → press **F5**.
 
 - **MVC Frontend:** `http://localhost:5170`
@@ -46,12 +30,12 @@ Open `HRMS.sln` → right-click Solution → **Configure Startup Projects** → 
 
 ## Seeded Test Accounts
 
-| Role | Email | Password | Linked Employee |
-| --- | --- | --- | --- |
-| **HR** | `hr@hrms.local` | `Admin@123` | Ananya Sen (`EMP-1001`, 18 d) |
-| **Manager** | `manager@hrms.local` | `Manager@123` | Rohan Mehta (`EMP-1002`, 16 d) |
-| **Employee** | `employee@hrms.local` | `Employee@123` | Arjun Das (`EMP-1003`, 12 d) |
-| **Employee** | `priya@hrms.local` | `Employee@123` | Priya Nair (`EMP-1004`, 15 d) |
+| Role         | Email                 | Password       | Linked Employee                |
+| ------------ | --------------------- | -------------- | ------------------------------ |
+| **HR**       | `hr@hrms.gmail`       | `Admin@123`    | Ananya Sen (`EMP-1001`, 18 d)  |
+| **Manager**  | `manager@hrms.gmail`  | `Manager@123`  | Rohan Mehta (`EMP-1002`, 16 d) |
+| **Employee** | `employee@hrms.gmail` | `Employee@123` | Arjun Das (`EMP-1003`, 12 d)   |
+| **Employee** | `priya@hrms.gmail`    | `Employee@123` | Priya Nair (`EMP-1004`, 15 d)  |
 
 ## Seeded Test Scenarios
 
@@ -60,4 +44,4 @@ Open `HRMS.sln` → right-click Solution → **Configure Startup Projects** → 
 3. **Negative-balance guard (`400 Bad Request`):** Try approving Kabir's Pending 4-day request while his balance is `2` days.
 4. **No double deduction (`409 Conflict`):** Call approve on Arjun's already-Approved request via Swagger.
 5. **Duplicate attendance guard (`409 Conflict`):** Try creating attendance for **today** for Ananya, Rohan, Arjun, Priya, or Kabir; then use **Edit** to update.
-6. **Role protection (`403 Forbidden`):** Sign in as `employee@hrms.local` and attempt HR-only endpoints in Swagger or `/Employees/Create` in MVC.
+6. **Role protection (`403 Forbidden`):** Sign in as `employee@hrms.gmail` and attempt HR-only endpoints in Swagger or `/Employees/Create` in MVC.
