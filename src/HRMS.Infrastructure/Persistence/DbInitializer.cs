@@ -49,7 +49,7 @@ public static class DbInitializer
             EmployeeCode = "EMP-1003",
             FirstName = "Arjun",
             LastName = "Das",
-            Email = "employee@hrms.gmail",
+            Email = "arjun.das@hrms.gmail",
             Department = "Engineering",
             JobTitle = "Software Developer",
             HireDate = today.AddMonths(-14),
@@ -120,7 +120,7 @@ public static class DbInitializer
 
         var arjunUser = new User
         {
-            Email = "employee@hrms.gmail",
+            Email = "arjun.das@hrms.gmail",
             FullName = empArjun.FullName,
             Role = UserRoles.Employee,
             PasswordHash = passwordHasher.HashPassword("Employee@123"),

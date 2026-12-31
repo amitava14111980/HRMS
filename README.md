@@ -23,7 +23,7 @@ HRMS.sln
 
 ## How to Run (Prerequisites: .NET 8 SDK)
 
-Open `HRMS.sln` → right-click Solution → **Configure Startup Projects** → select **Multiple startup projects** → set both `HRMS.Api` and `HRMS.Web` to **Start** → press **F5**.
+Select `HRMS.API` -> Right Click on the Project and select Set as Start up Project and Press `F5`
 
 - **MVC Frontend:** `http://localhost:5170`
 - **Web API Swagger:** `http://localhost:5080/swagger`
