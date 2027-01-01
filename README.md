@@ -23,6 +23,14 @@ HRMS.sln
 
 ## How to Run (Prerequisites: .NET 8 SDK)
 
+Step 1.
+Modify ConnectionStrings in HRMS.API appsettings.json as in SQL SERVER.
+
+"ConnectionStrings": {
+    "SqlServer": "Server=XXXX;Database=HrmsDb;User id ='sa';Password='XXXX';Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  },
+  
+Step 2.
 Select `HRMS.API` -> Right Click on the Project and select Set as Start up Project and Press `F5`
 
 - **MVC Frontend:** `http://localhost:5170`
